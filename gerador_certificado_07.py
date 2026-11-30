@@ -2,6 +2,8 @@ import csv
 import os
 import sys
 import tkinter as tk
+from fpdf import FPDF
+
 from tkinter import filedialog, messagebox, scrolledtext
 
 from classes_04 import (
@@ -144,11 +146,12 @@ class AppMetrologiaSchulz:
         btn_importar.grid(row=0, column=0, padx=10)
 
         btn_salvar = tk.Button(
-            frame_botoes, text="💾 2. Exportar Certificados (.TXT)",
-            font=("Arial", 10, "bold"), bg="#2e7d32", fg="white",
-            padx=15, pady=8, cursor="hand2", command=self.acao_exportar_txt
+            frame_botoes, text="📄 2. Exportar Certificados (.PDF)",
+            font=("Arial", 10, "bold"), bg="#d32f2f", fg="white",
+            padx=15, pady=8, cursor="hand2", command=self.acao_exportar_pdf
         )
         btn_salvar.grid(row=0, column=1, padx=10)
+
 
         # Área de Exibição dos Certificados
         self.area_texto = scrolledtext.ScrolledText(
@@ -184,29 +187,33 @@ class AppMetrologiaSchulz:
 
         except Exception as e:
             messagebox.showerror("Erro na Importação", f"Falha ao ler arquivo:\n{e}")
-
-    def acao_exportar_txt(self):
+    def acao_exportar_pdf(self):
         conteudo = self.area_texto.get("1.0", tk.END).strip()
         if not conteudo or "Aguardando importação" in conteudo:
             messagebox.showwarning("Aviso", "Importe uma planilha primeiro para gerar os certificados.")
             return
 
         caminho_saida = filedialog.asksaveasfilename(
-            defaultextension=".txt",
-            initialfile="Certificados_Calibracao_Schulz.txt",
-            filetypes=[("Arquivo de Texto", "*.txt")]
+            defaultextension=".pdf",
+            initialfile="Certificados_Calibracao_Schulz.pdf",
+            filetypes=[("Documento PDF", "*.pdf")]
         )
         if caminho_saida:
-            with open(caminho_saida, "w", encoding="utf-8") as f:
-                f.write(conteudo)
-            messagebox.showinfo("Exportado", "Certificados salvos com sucesso!")
+            pdf = FPDF()
+            pdf.add_page()
+            pdf.set_font("Courier", size=9)
+            
+            # Substitui a bolinha (•) por hífen (-) para evitar erro de fonte padrão
+            texto_limpo = conteudo.replace("•", "-")
+            
+            for linha in texto_limpo.split("\n"):
+                pdf.cell(0, 5, txt=linha, ln=True)
+                
+            pdf.output(caminho_saida)
+            messagebox.showinfo("Exportado", "Certificado em PDF gerado com sucesso!")
 
 
 if __name__ == "__main__":
     janela = tk.Tk()
     app = AppMetrologiaSchulz(janela)
     janela.mainloop()
-
-
-
-
